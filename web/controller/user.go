@@ -1,0 +1,121 @@
+package controller
+
+import (
+	"fmt"
+
+	"web/rpc"
+	"web/utils"
+
+	email "email/proto"
+	getCapcha "getCapcha/proto"
+	UserService "user/proto"
+
+	"github.com/gin-gonic/gin"
+)
+
+// GetSession 获取用户信息
+// @Summary 获取用户信息
+// @Tags 用户模块
+// @Produce json
+// @Success 200 {object} Response "统一响应：errno=0 成功，errno!=0 业务失败"
+// @Router /users/get [get]
+func GetSession(c *gin.Context) *Response {
+	return NewResponse(utils.RECODE_SESSIONERR, nil)
+}
+
+// GetImageCd 获取图形验证码
+// @Summary 获取图形验证码
+// @Tags 用户模块
+// @Produce png
+// @Param uuid path string true "验证码 UUID"
+// @Success 200 {file} file "成功，返回 PNG 图片"
+// @Failure default {object} Response "失败，返回 JSON 错误"
+// @Router /imagecode/{uuid} [get]
+func GetImageCd(c *gin.Context) {
+	rsp, err := rpc.GetcapchaRPC.CallSMS(c.Request.Context(), &getCapcha.CallSMSRequest{
+		Uuid: c.Param("uuid"),
+	})
+	if err != nil {
+		c.JSON(200, NewResponse(utils.RECODE_SERVERERR, nil))
+		return
+	}
+
+	if err != nil {
+		c.JSON(200, NewResponse(utils.RECODE_SERVERERR, nil))
+	}
+
+	c.Writer.Write(rsp.GetImg())
+}
+
+// GetSmsCode 检验验证码是否合法
+// @Summary 检验验证码是否合法
+// @Tags 用户模块
+// @Param phone path string true "手机号"
+// @Param text query string true "用户输入的验证码"
+// @Param id query string true "验证码 UUID"
+// @Success 200 {object} Response
+// @Router /smsCode/{email} [get]
+func GetSmsCode(c *gin.Context) *Response {
+	text := c.Query("text")
+	id := c.Query("id")
+
+	rsp, err := rpc.GetcapchaRPC.CallVerifySMS(c.Request.Context(), &getCapcha.CallVerifySMSRequest{
+		Answer: text,
+		Uuid:   id,
+	})
+
+	fmt.Println("rsp:", rsp, err)
+	if err != nil {
+		return NewResponse(utils.RECODE_SERVERERR, nil)
+	}
+
+	if !rsp.Ok {
+		return NewResponse(utils.RECODE_SESSIONERR, nil)
+	}
+
+	rpc.EmailRPC.CallSendEmail(c.Request.Context(), &email.CallSendEmailRequest{
+		Email: c.Param("email"),
+	})
+
+	// 发起短信验证码请求
+	return NewResponse(utils.RECODE_OK, nil)
+}
+
+// PostRet 用户注册
+// @Summary 用户注册
+// @Tags 用户模块
+// @Param request body UserRequest true "注册请求"
+// @Success 200 {object} Response{data=model.User} "成功"
+// @Router /users [post]
+func PostRet(c *gin.Context) *Response {
+	type UserRequest struct {
+		Email     string `json:"email"`
+		EmailCode string `json:"email_code"`
+		Password  string `json:"password"`
+	}
+
+	user := utils.ShouldBindBodyWithJSON[*UserRequest](c)
+
+	rsp, err := rpc.EmailRPC.CallVerifyEmail(c.Request.Context(), &email.CallVerifyEmailRequest{
+		Email:  user.Email,
+		Answer: user.EmailCode,
+	})
+
+	if err != nil || !rsp.Ok {
+		return NewResponse(utils.RECODE_SERVERERR, err)
+	}
+
+	_, err = rpc.UserRPC.Register(
+		c.Request.Context(),
+		&UserService.RegisterRequest{
+			Name:         user.Email,
+			Mobile:       user.Email,
+			PasswordHash: user.Password,
+		})
+	if err != nil {
+		return NewResponse(utils.RECODE_SERVERERR, err)
+	}
+
+	// 发起短信验证码请求
+	return NewResponse(utils.RECODE_OK, nil)
+}

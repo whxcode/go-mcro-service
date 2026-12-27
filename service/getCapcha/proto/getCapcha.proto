@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package getCapcha;
+
+option go_package = "./proto;getCapcha";
+
+service GetCapchaService {
+  rpc CallSMS(CallSMSRequest) returns (CallSMSResponse) {}
+  rpc CallVerifySMS(CallVerifySMSRequest) returns (CallVerifySMSResponse) {}
+}
+
+message CallSMSRequest {
+  string uuid = 1;
+}
+
+message CallSMSResponse {
+  bytes img = 1;
+}
+
+message CallVerifySMSRequest {
+  string uuid = 1;
+  string answer = 2;
+}
+
+message CallVerifySMSResponse {
+  bool ok = 1;
+}

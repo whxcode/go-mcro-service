@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package email;
+
+option go_package = "./proto;email";
+
+service EmailService {
+  rpc CallSendEmail(CallSendEmailRequest) returns (CallSendEmailResponse) {}
+  rpc CallVerifyEmail(CallVerifyEmailRequest) returns (CallVerifyEmailResponse) {}
+}
+
+message CallSendEmailRequest {
+  string email = 1;
+}
+
+message CallSendEmailResponse {
+  bool ok = 1;
+}
+
+message CallVerifyEmailRequest {
+  string email = 1;
+  string answer = 2;
+}
+
+message CallVerifyEmailResponse {
+  bool ok = 1;
+}

@@ -1,0 +1,136 @@
+basePath: /api/v1.0
+definitions:
+  controller.Response:
+    properties:
+      data: {}
+      errmsg:
+        example: ok
+        type: string
+      errno:
+        description: |-
+          @description 业务错误码：
+          @description | errno | 含义 |
+          @description | --- | --- |
+          @description | 0 | 成功 |
+          @description | 4001 | 数据库查询错误 |
+          @description | 4002 | 无数据 |
+          @description | 4003 | 数据已存在 |
+          @description | 4004 | 数据错误 |
+          @description | 4101 | 用户未登录 |
+          @description | 4102 | 用户登录失败 |
+          @description | 4103 | 参数错误 |
+          @description | 4104 | 用户不存在或未激活 |
+          @description | 4105 | 用户已经注册 |
+          @description | 4106 | 用户身份错误 |
+          @description | 4107 | 密码错误 |
+          @description | 4108 | 短信失败 |
+          @description | 4109 | 手机号错误 |
+          @description | 4201 | 非法请求或请求次数受限 |
+          @description | 4202 | IP受限 |
+          @description | 4301 | 第三方系统错误 |
+          @description | 4302 | 文件读写错误 |
+          @description | 4500 | 内部错误 |
+          @description | 4501 | 未知错误 |
+        example: "0"
+        type: string
+    type: object
+  model.User:
+    properties:
+      email:
+        type: string
+      email_code:
+        type: string
+      password:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: |
+    统一返回 HTTP 200，业务状态看 errno 字段。
+  title: go-net
+  version: "1.0"
+paths:
+  /imagecode/{uuid}:
+    get:
+      parameters:
+      - description: 验证码 UUID
+        in: path
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - image/png
+      responses:
+        "200":
+          description: 成功，返回 PNG 图片
+          schema:
+            type: file
+        default:
+          description: 失败，返回 JSON 错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      summary: 获取图形验证码
+      tags:
+      - 用户模块
+  /smsCode/{email}:
+    get:
+      parameters:
+      - description: 手机号
+        in: path
+        name: phone
+        required: true
+        type: string
+      - description: 用户输入的验证码
+        in: query
+        name: text
+        required: true
+        type: string
+      - description: 验证码 UUID
+        in: query
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controller.Response'
+      summary: 检验验证码是否合法
+      tags:
+      - 用户模块
+  /users:
+    post:
+      parameters:
+      - description: 注册请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.User'
+      responses:
+        "200":
+          description: 成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.User'
+              type: object
+      summary: 用户注册
+      tags:
+      - 用户模块
+  /users/get:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 统一响应：errno=0 成功，errno!=0 业务失败
+          schema:
+            $ref: '#/definitions/controller.Response'
+      summary: 获取用户信息
+      tags:
+      - 用户模块
+swagger: "2.0"
