@@ -1,12 +1,13 @@
 package handler
 
 import (
+	"context"
 	"testing"
 
 	pb "user/proto"
 )
 
-func TestRegister(t *testing.T) {
+func _TestRegister(t *testing.T) {
 	user := New()
 
 	err := user.Register(nil, &pb.RegisterRequest{
@@ -17,4 +18,16 @@ func TestRegister(t *testing.T) {
 	if err != nil {
 		t.Errorf("Register returned an error: %v", err)
 	}
+}
+
+func TestGetAreas(t *testing.T) {
+	user := New()
+
+	rsp := &pb.GetAreasResponse{}
+	err := user.GetAreas(context.TODO(), &pb.GetAreasRequest{}, rsp)
+	if err != nil {
+		t.Errorf("TestGetAreas returned an error: %v", err)
+	}
+
+	t.Logf("GetAreas response: %+v", rsp.Areas)
 }

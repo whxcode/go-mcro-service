@@ -6,6 +6,7 @@ option go_package = "./proto;user";
 
 service UserService {
   rpc Register(RegisterRequest) returns (RegisterResponse) {}
+  rpc GetAreas(GetAreasRequest) returns (GetAreasResponse) {}
 }
 
 message RegisterRequest {
@@ -17,4 +18,15 @@ message RegisterRequest {
 
 message RegisterResponse {
   bool ok = 1;
+}
+
+message GetAreasRequest {}
+
+message Areas {
+  uint32 id = 1;
+  string name = 2;
+}
+
+message GetAreasResponse {
+  repeated Areas areas = 1;
 }

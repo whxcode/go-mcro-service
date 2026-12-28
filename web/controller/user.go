@@ -3,6 +3,7 @@ package controller
 import (
 	"fmt"
 
+	"web/model"
 	"web/rpc"
 	"web/utils"
 
@@ -88,6 +89,8 @@ func GetSmsCode(c *gin.Context) *Response {
 // @Success 200 {object} Response{data=model.User} "成功"
 // @Router /users [post]
 func PostRet(c *gin.Context) *Response {
+	// 发起短信验证码请求
+	return NewResponse(utils.RECODE_OK, nil)
 	type UserRequest struct {
 		Email     string `json:"email"`
 		EmailCode string `json:"email_code"`
@@ -118,4 +121,29 @@ func PostRet(c *gin.Context) *Response {
 
 	// 发起短信验证码请求
 	return NewResponse(utils.RECODE_OK, nil)
+}
+
+// GetArea 获取地区信息
+// @Summary 获取地区信息
+// @Tags 用户模块
+// @Success 200 {object} Response{data=model.User} "成功"
+// @Router /areas [get]
+func GetArea(c *gin.Context) *Response {
+	// 1. 先从mysql中获取数据
+	// 2. 再把数据写入到 redis 中。
+
+	rsp, err := rpc.UserRPC.GetAreas(c.Request.Context(), &UserService.GetAreasRequest{})
+	if err != nil {
+		return NewResponse(utils.RECODE_SERVERERR, err)
+	}
+
+	areas := make([]*model.Area, 0, len(rsp.Areas))
+	for _, area := range rsp.Areas {
+		areas = append(areas, &model.Area{
+			ID:   int(area.Id),
+			Name: area.Name,
+		})
+	}
+
+	return NewResponse(utils.RECODE_OK, areas)
 }

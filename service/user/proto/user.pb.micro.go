@@ -5,35 +5,31 @@ package user
 
 import (
 	fmt "fmt"
-	math "math"
-
 	proto "google.golang.org/protobuf/proto"
+	math "math"
+)
 
+import (
 	context "context"
-
 	client "go-micro.dev/v6/client"
-
 	server "go-micro.dev/v6/server"
 )
 
 // Reference imports to suppress errors if they are not otherwise used.
-var (
-	_ = proto.Marshal
-	_ = fmt.Errorf
-	_ = math.Inf
-)
+var _ = proto.Marshal
+var _ = fmt.Errorf
+var _ = math.Inf
 
 // Reference imports to suppress errors if they are not otherwise used.
-var (
-	_ context.Context
-	_ client.Option
-	_ server.Option
-)
+var _ context.Context
+var _ client.Option
+var _ server.Option
 
 // Client API for UserService service
 
 type UserService interface {
 	Register(ctx context.Context, in *RegisterRequest, opts ...client.CallOption) (*RegisterResponse, error)
+	GetAreas(ctx context.Context, in *GetAreasRequest, opts ...client.CallOption) (*GetAreasResponse, error)
 }
 
 type userService struct {
@@ -58,15 +54,27 @@ func (c *userService) Register(ctx context.Context, in *RegisterRequest, opts ..
 	return out, nil
 }
 
+func (c *userService) GetAreas(ctx context.Context, in *GetAreasRequest, opts ...client.CallOption) (*GetAreasResponse, error) {
+	req := c.c.NewRequest(c.name, "UserService.GetAreas", in)
+	out := new(GetAreasResponse)
+	err := c.c.Call(ctx, req, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // Server API for UserService service
 
 type UserServiceHandler interface {
 	Register(context.Context, *RegisterRequest, *RegisterResponse) error
+	GetAreas(context.Context, *GetAreasRequest, *GetAreasResponse) error
 }
 
 func RegisterUserServiceHandler(s server.Server, hdlr UserServiceHandler, opts ...server.HandlerOption) error {
 	type userService interface {
 		Register(ctx context.Context, in *RegisterRequest, out *RegisterResponse) error
+		GetAreas(ctx context.Context, in *GetAreasRequest, out *GetAreasResponse) error
 	}
 	type UserService struct {
 		userService
@@ -81,4 +89,8 @@ type userServiceHandler struct {
 
 func (h *userServiceHandler) Register(ctx context.Context, in *RegisterRequest, out *RegisterResponse) error {
 	return h.UserServiceHandler.Register(ctx, in, out)
+}
+
+func (h *userServiceHandler) GetAreas(ctx context.Context, in *GetAreasRequest, out *GetAreasResponse) error {
+	return h.UserServiceHandler.GetAreas(ctx, in, out)
 }

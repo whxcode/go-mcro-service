@@ -21,6 +21,12 @@ services:
     # Compose 内部的其他容器不需要端口映射，直接访问 consul:8500 即可。
     ports:
       - "127.0.0.1:8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
 
     # 常用配置：容器异常退出时自动重启。
     # 目前先不启用，方便学习 stop/start 的区别。
@@ -51,6 +57,12 @@ services:
     # command: ["redis-server", "--port", "6378"]
     ports:
       - "127.0.0.1:6378:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
     volumes:
       # 来源: 目标
       # 相当于把我本地的 ./redis-data目录挂载到 redis 容器内的 /data 目录下
@@ -92,9 +104,9 @@ services:
     command: ["go", "run", "./main.go"]
     depends_on:
       redis-service:
-        condition: service_started
+        condition: service_healthy
       consul-service:
-        condition: service_started
+        condition: service_healthy
 
   # 获取图形验证码服务
   getcapcha-service:
@@ -114,9 +126,9 @@ services:
     command: ["go", "run", "./main.go"]
     depends_on:
       redis-service:
-        condition: service_started
+        condition: service_healthy
       consul-service:
-        condition: service_started
+        condition: service_healthy
 
   # 获取图形验证码服务
   user-service:
@@ -133,14 +145,17 @@ services:
       GOPROXY: https://goproxy.cn,direct
       MYSQL_ADDR: ${MYSQL_ADDR}
       CONSUL_ADDR: ${CONSUL_ADDR}
+      REDIS_ADDR: ${REDIS_ADDR}
     command: ["go", "run", "./main.go"]
     depends_on:
-      redis-service:
-        condition: service_started
+      mysql-service:
+        condition: service_healthy
       consul-service:
-        condition: service_started
+        condition: service_healthy
+      redis-service:
+        condition: service_healthy
 
-  # web-service----------------------------获取图形验证码服务
+  # ---------------------------------- web-service ----------------------------
   web-service:
     image: golang:1.27
     container_name: web-service
@@ -154,11 +169,7 @@ services:
       GOPROXY: https://goproxy.cn,direct
       CONSUL_ADDR: ${CONSUL_ADDR}
     command: ["sh", "-c", "cd /app/web && go run main.go"]
-    depends_on:
-      redis-service:
-        condition: service_started
-      consul-service:
-        condition: service_started
+    # depends_on:
 
     # 如果启用了上面的 volumes，需要同时声明顶层 volumes：
     ports:

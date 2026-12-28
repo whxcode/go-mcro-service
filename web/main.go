@@ -68,6 +68,7 @@ func main() {
 	apiV1_0.GET("/session", execute(controller.GetSession))
 	apiV1_0.GET("/imagecode/:uuid", controller.GetImageCd)
 	apiV1_0.GET("/smscode/:email", execute(controller.GetSmsCode))
+	apiV1_0.GET("/areas", execute(controller.GetArea))
 	apiV1_0.POST("/users", execute(controller.PostRet))
 
 	// 静态文件

@@ -2,6 +2,8 @@ package handler
 
 import (
 	"context"
+	"time"
+
 	"user/db"
 	"user/model"
 
@@ -28,4 +30,25 @@ func (e *User) Register(ctx context.Context, req *pb.RegisterRequest, rsp *pb.Re
 	err := db.DB.Create(user).Error
 
 	return err
+}
+
+// @example {"name": "Alice"}
+func (e *User) GetAreas(ctx context.Context, req *pb.GetAreasRequest, rsp *pb.GetAreasResponse) error {
+	v, err := db.RedisGetJSON[[]*pb.Areas](ctx, "areas")
+	if err != nil {
+		return err
+	}
+
+	if v != nil && len(v) != 0 {
+		rsp.Areas = v
+		return nil
+
+	}
+
+	err = db.DB.Table("facilities").Select("id, name").Find(&rsp.Areas).Error
+	if err != nil {
+		return err
+	}
+
+	return db.RedisSetJSON(ctx, "areas", rsp.Areas, 24*time.Hour)
 }
