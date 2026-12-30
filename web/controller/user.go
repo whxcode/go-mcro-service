@@ -5,6 +5,7 @@ import (
 
 	"web/model"
 	"web/rpc"
+	"web/session"
 	"web/utils"
 
 	email "email/proto"
@@ -21,7 +22,13 @@ import (
 // @Success 200 {object} Response "统一响应：errno=0 成功，errno!=0 业务失败"
 // @Router /users/get [get]
 func GetSession(c *gin.Context) *Response {
-	return NewResponse(utils.RECODE_SESSIONERR, nil)
+	user, ok := session.GetUser(c)
+
+	if !ok {
+		return NewResponse(utils.RECODE_SESSIONERR, nil)
+	}
+
+	return NewResponse(utils.RECODE_OK, user)
 }
 
 // GetImageCd 获取图形验证码
@@ -146,4 +153,42 @@ func GetArea(c *gin.Context) *Response {
 	}
 
 	return NewResponse(utils.RECODE_OK, areas)
+}
+
+func PostLogin(c *gin.Context) *Response {
+	type LoginRequest struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+
+	req := utils.ShouldBindBodyWithJSON[*LoginRequest](c)
+	rsp, err := rpc.UserRPC.Login(c.Request.Context(), &UserService.LoginRequest{
+		Mobile:   req.Email,
+		Password: req.Password,
+	})
+	if err != nil {
+		return NewResponse(utils.RECODE_PWDERR, req)
+	}
+
+	err = session.SetUser(c, rsp)
+	if err != nil {
+		return NewResponse(utils.RECODE_SESSIONERR, err)
+	}
+
+	return NewResponse(utils.RECODE_OK, rsp)
+}
+
+func Logout(c *gin.Context) *Response {
+	_, ok := session.GetUser(c)
+
+	if !ok {
+		return NewResponse(utils.RECODE_SESSIONERR, nil)
+	}
+
+	err := session.DeleteUser(c)
+	if err != nil {
+		return NewResponse(utils.RECODE_IOERR, err)
+	}
+
+	return NewResponse(utils.RECODE_OK, nil)
 }

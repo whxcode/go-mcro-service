@@ -17,9 +17,6 @@ func New() *User {
 	return &User{}
 }
 
-// Call greets a person by name and returns a welcome message.
-//
-// @example {"name": "Alice"}
 func (e *User) Register(ctx context.Context, req *pb.RegisterRequest, rsp *pb.RegisterResponse) error {
 	user := &model.User{
 		Name:         req.Name,
@@ -32,7 +29,6 @@ func (e *User) Register(ctx context.Context, req *pb.RegisterRequest, rsp *pb.Re
 	return err
 }
 
-// @example {"name": "Alice"}
 func (e *User) GetAreas(ctx context.Context, req *pb.GetAreasRequest, rsp *pb.GetAreasResponse) error {
 	v, err := db.RedisGetJSON[[]*pb.Areas](ctx, "areas")
 	if err != nil {
@@ -45,10 +41,30 @@ func (e *User) GetAreas(ctx context.Context, req *pb.GetAreasRequest, rsp *pb.Ge
 
 	}
 
-	err = db.DB.Table("facilities").Select("id, name").Find(&rsp.Areas).Error
+	err = db.DB.Table("areas").Select("id, name").Find(&rsp.Areas).Error
 	if err != nil {
 		return err
 	}
 
 	return db.RedisSetJSON(ctx, "areas", rsp.Areas, 24*time.Hour)
+}
+
+func (e *User) Login(ctx context.Context, req *pb.LoginRequest, rsp *pb.LoginResponse) error {
+	user := &model.User{}
+
+	err := db.DB.Where("mobile = ? AND password_hash = ?", req.Mobile, req.Password).First(user).Error
+	if err != nil {
+		return err
+	}
+
+	rsp.Id = uint32(user.ID)
+	rsp.Name = user.Name
+	rsp.Mobile = user.Mobile
+	rsp.Email = user.Mobile
+	rsp.RealName = user.RealName
+	rsp.IdCard = user.IDCard
+	rsp.AvatarUrl = user.AvatarURL
+
+	return nil
+	// return db.RedisSetJSON(ctx, "areas", rsp.Areas, 24*time.Hour)
 }

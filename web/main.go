@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/gob"
 	"fmt"
 	"log"
 	"net/http"
@@ -9,13 +10,20 @@ import (
 	"strings"
 
 	"web/controller"
+	"web/session"
 
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 
+	UserService "user/proto"
+
 	_ "web/docs" // ✅ 打开这行，你的项目名替换成 go.mod 里的 module 名
 )
+
+func init() {
+	gob.Register(&UserService.LoginResponse{})
+}
 
 // @title go-net
 // @version 1.0
@@ -65,11 +73,15 @@ func main() {
 
 	// 接口服务
 	apiV1_0 := engine.Group("/api/v1.0")
+	apiV1_0.Use(session.Middleware())
+
 	apiV1_0.GET("/session", execute(controller.GetSession))
 	apiV1_0.GET("/imagecode/:uuid", controller.GetImageCd)
 	apiV1_0.GET("/smscode/:email", execute(controller.GetSmsCode))
 	apiV1_0.GET("/areas", execute(controller.GetArea))
 	apiV1_0.POST("/users", execute(controller.PostRet))
+	apiV1_0.POST("/sessions", execute(controller.PostLogin))
+	apiV1_0.DELETE("/session", execute(controller.Logout))
 
 	// 静态文件
 	engine.NoRoute(func(c *gin.Context) {

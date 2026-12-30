@@ -30,6 +30,7 @@ var _ server.Option
 type UserService interface {
 	Register(ctx context.Context, in *RegisterRequest, opts ...client.CallOption) (*RegisterResponse, error)
 	GetAreas(ctx context.Context, in *GetAreasRequest, opts ...client.CallOption) (*GetAreasResponse, error)
+	Login(ctx context.Context, in *LoginRequest, opts ...client.CallOption) (*LoginResponse, error)
 }
 
 type userService struct {
@@ -64,17 +65,29 @@ func (c *userService) GetAreas(ctx context.Context, in *GetAreasRequest, opts ..
 	return out, nil
 }
 
+func (c *userService) Login(ctx context.Context, in *LoginRequest, opts ...client.CallOption) (*LoginResponse, error) {
+	req := c.c.NewRequest(c.name, "UserService.Login", in)
+	out := new(LoginResponse)
+	err := c.c.Call(ctx, req, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // Server API for UserService service
 
 type UserServiceHandler interface {
 	Register(context.Context, *RegisterRequest, *RegisterResponse) error
 	GetAreas(context.Context, *GetAreasRequest, *GetAreasResponse) error
+	Login(context.Context, *LoginRequest, *LoginResponse) error
 }
 
 func RegisterUserServiceHandler(s server.Server, hdlr UserServiceHandler, opts ...server.HandlerOption) error {
 	type userService interface {
 		Register(ctx context.Context, in *RegisterRequest, out *RegisterResponse) error
 		GetAreas(ctx context.Context, in *GetAreasRequest, out *GetAreasResponse) error
+		Login(ctx context.Context, in *LoginRequest, out *LoginResponse) error
 	}
 	type UserService struct {
 		userService
@@ -93,4 +106,8 @@ func (h *userServiceHandler) Register(ctx context.Context, in *RegisterRequest, 
 
 func (h *userServiceHandler) GetAreas(ctx context.Context, in *GetAreasRequest, out *GetAreasResponse) error {
 	return h.UserServiceHandler.GetAreas(ctx, in, out)
+}
+
+func (h *userServiceHandler) Login(ctx context.Context, in *LoginRequest, out *LoginResponse) error {
+	return h.UserServiceHandler.Login(ctx, in, out)
 }
