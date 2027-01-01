@@ -2,6 +2,10 @@
 # Compose 会使用这个名称作为默认的网络名前缀等。
 name: go-micro-server
 
+include:
+  - ./service/fastssd/compose.yml
+  - ./service/oss/compose.yml
+
 # services 表示要由 Compose 管理的服务集合。
 services:
   # 服务名。其他 Compose 容器可以通过 consul:8500 访问它。

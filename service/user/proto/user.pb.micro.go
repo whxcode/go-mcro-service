@@ -31,6 +31,7 @@ type UserService interface {
 	Register(ctx context.Context, in *RegisterRequest, opts ...client.CallOption) (*RegisterResponse, error)
 	GetAreas(ctx context.Context, in *GetAreasRequest, opts ...client.CallOption) (*GetAreasResponse, error)
 	Login(ctx context.Context, in *LoginRequest, opts ...client.CallOption) (*LoginResponse, error)
+	PutUser(ctx context.Context, in *PutUserRequest, opts ...client.CallOption) (*PutUserResponse, error)
 }
 
 type userService struct {
@@ -75,12 +76,23 @@ func (c *userService) Login(ctx context.Context, in *LoginRequest, opts ...clien
 	return out, nil
 }
 
+func (c *userService) PutUser(ctx context.Context, in *PutUserRequest, opts ...client.CallOption) (*PutUserResponse, error) {
+	req := c.c.NewRequest(c.name, "UserService.PutUser", in)
+	out := new(PutUserResponse)
+	err := c.c.Call(ctx, req, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // Server API for UserService service
 
 type UserServiceHandler interface {
 	Register(context.Context, *RegisterRequest, *RegisterResponse) error
 	GetAreas(context.Context, *GetAreasRequest, *GetAreasResponse) error
 	Login(context.Context, *LoginRequest, *LoginResponse) error
+	PutUser(context.Context, *PutUserRequest, *PutUserResponse) error
 }
 
 func RegisterUserServiceHandler(s server.Server, hdlr UserServiceHandler, opts ...server.HandlerOption) error {
@@ -88,6 +100,7 @@ func RegisterUserServiceHandler(s server.Server, hdlr UserServiceHandler, opts .
 		Register(ctx context.Context, in *RegisterRequest, out *RegisterResponse) error
 		GetAreas(ctx context.Context, in *GetAreasRequest, out *GetAreasResponse) error
 		Login(ctx context.Context, in *LoginRequest, out *LoginResponse) error
+		PutUser(ctx context.Context, in *PutUserRequest, out *PutUserResponse) error
 	}
 	type UserService struct {
 		userService
@@ -110,4 +123,8 @@ func (h *userServiceHandler) GetAreas(ctx context.Context, in *GetAreasRequest, 
 
 func (h *userServiceHandler) Login(ctx context.Context, in *LoginRequest, out *LoginResponse) error {
 	return h.UserServiceHandler.Login(ctx, in, out)
+}
+
+func (h *userServiceHandler) PutUser(ctx context.Context, in *PutUserRequest, out *PutUserResponse) error {
+	return h.UserServiceHandler.PutUser(ctx, in, out)
 }

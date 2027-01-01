@@ -1,0 +1,29 @@
+services:
+  tracker:
+    image: ygqygq2/fastdfs-nginx:latest
+    container_name: fastdfs-tracker
+    restart: always
+    command: tracker
+    ports:
+      - "22122:22122"
+    volumes:
+      - tracker_data:/var/fdfs
+
+  storage:
+    image: ygqygq2/fastdfs-nginx:latest
+    container_name: fastdfs-storage
+    restart: always
+    command: storage
+    environment:
+      - TRACKER_SERVER=tracker:22122
+    ports:
+      - "23000:23000"
+      - "3000:8080"
+    volumes:
+      - storage_data:/var/fdfs
+      - ./conf:/usr/local/nginx/conf/conf.d # 挂载你的配置文件目录
+    depends_on:
+      - tracker
+volumes:
+  tracker_data:
+  storage_data:

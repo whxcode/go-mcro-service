@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package oss;
+
+option go_package = "./proto;oss";
+
+service Oss {
+  rpc UploadStream(stream UploadStreamRequest) returns (UploadStreamResponse) {}
+}
+
+message UploadStreamRequest {
+  bytes chunk = 1;
+  string file_name = 2;
+  int64 file_size = 3;
+}
+
+message UploadStreamResponse {
+  string hash = 1;
+  string addr = 2;
+}

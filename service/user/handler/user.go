@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"user/db"
@@ -67,4 +68,32 @@ func (e *User) Login(ctx context.Context, req *pb.LoginRequest, rsp *pb.LoginRes
 
 	return nil
 	// return db.RedisSetJSON(ctx, "areas", rsp.Areas, 24*time.Hour)
+}
+
+func (e *User) PutUser(ctx context.Context, req *pb.PutUserRequest, rsp *pb.PutUserResponse) error {
+	data := map[string]any{}
+
+	if req.Id == 0 {
+		return fmt.Errorf("user id is required")
+	}
+
+	if req.PasswordHash != "" {
+		data["password_hash"] = req.PasswordHash
+	}
+
+	if req.Name != "" {
+		data["name"] = req.Name
+	}
+
+	if req.RealName != "" {
+		data["real_name"] = req.RealName
+	}
+
+	if req.AvatarUrl != "" {
+		data["avatar_url"] = req.AvatarUrl
+	}
+
+	err := db.DB.Table("users").Where("id = ?", req.Id).Updates(data).Error
+
+	return err
 }

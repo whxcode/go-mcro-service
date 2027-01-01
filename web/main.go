@@ -81,7 +81,13 @@ func main() {
 	apiV1_0.GET("/areas", execute(controller.GetArea))
 	apiV1_0.POST("/users", execute(controller.PostRet))
 	apiV1_0.POST("/sessions", execute(controller.PostLogin))
+
+	apiV1_0.Use(session.AuthMiddleware)
+
 	apiV1_0.DELETE("/session", execute(controller.Logout))
+	apiV1_0.GET("/user", execute(controller.GetUserInfo))
+	apiV1_0.PUT("/user/name", execute(controller.PutUserName))
+	apiV1_0.POST("/user/avatar", execute(controller.PutUserAvatar))
 
 	// 静态文件
 	engine.NoRoute(func(c *gin.Context) {

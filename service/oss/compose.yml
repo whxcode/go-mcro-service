@@ -1,0 +1,23 @@
+services:
+  # 用户服务
+  oss-service:
+    image: golang:1.27
+    container_name: oss-service
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    environment:
+      TZ: Asia/Shanghai
+      GO111MODULE: "on"
+      GOPROXY: https://goproxy.cn,direct
+      MYSQL_ADDR: ${MYSQL_ADDR}
+      CONSUL_ADDR: ${CONSUL_ADDR}
+      REDIS_ADDR: ${REDIS_ADDR}
+    command: ["go", "run", "./main.go"]
+    depends_on:
+      mysql-service:
+        condition: service_healthy
+      consul-service:
+        condition: service_healthy

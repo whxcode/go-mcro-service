@@ -8,6 +8,7 @@ service UserService {
   rpc Register(RegisterRequest) returns (RegisterResponse) {}
   rpc GetAreas(GetAreasRequest) returns (GetAreasResponse) {}
   rpc Login(LoginRequest) returns (LoginResponse) {}
+  rpc PutUser(PutUserRequest) returns (PutUserResponse) {}
 }
 
 message RegisterRequest {
@@ -37,19 +38,6 @@ message LoginRequest {
   string password = 2;
 }
 
-/*
-   ID           int    `gorm:"primaryKey;autoIncrement" json:"user_id"`
-   Name         string `gorm:"size:32" json:"name"`
-   PasswordHash string `gorm:"column:password_hash;size:128" json:"password"`
-   Mobile       string `gorm:"uniqueIndex" json:"mobile"`
-   RealName     string `gorm:"column:real_name;size:32" json:"real_name"`
-   IDCard       string `gorm:"column:id_card;size:20" json:"id_card"`
-   AvatarURL    string `gorm:"column:avatar_url;size:256" json:"avatar_url"`
-    一对多关联（GORM 会自动根据外键建关联，不额外建列）
-   Houses []House      `gorm:"foreignKey:UserID" json:"houses"`
-   Orders []OrderHouse `gorm:"foreignKey:UserID" json:"orders"`
-*/
-
 message LoginResponse {
   uint32 id = 1;
   string name = 2;
@@ -59,3 +47,13 @@ message LoginResponse {
   string id_card = 6;
   string avatar_url = 7;
 }
+
+message PutUserRequest {
+  uint32 id = 1;
+  string name = 2;
+  string password_hash = 3;
+  string real_name = 4;
+  string avatar_url = 5;
+}
+
+message PutUserResponse {}

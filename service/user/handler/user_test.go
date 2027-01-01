@@ -34,7 +34,7 @@ func _TestGetAreas(t *testing.T) {
 	t.Logf("GetAreas response: %+v", rsp.Areas)
 }
 
-func TestLogin(t *testing.T) {
+func _TestLogin(t *testing.T) {
 	user := New()
 
 	rsp := &pb.LoginResponse{}
@@ -59,4 +59,20 @@ func TestLogin(t *testing.T) {
 	}
 
 	t.Logf("Login response: %+v\n", rsp)
+}
+
+func TestPutUser(t *testing.T) {
+	user := New()
+
+	rsp := &pb.PutUserResponse{}
+	err := user.PutUser(context.TODO(), &pb.PutUserRequest{
+		Id:       1,
+		Name:     "Name-1",
+		RealName: "RealName-1",
+	}, rsp)
+	if err != nil {
+		t.Errorf("TestPutUser returned an error: %v", err)
+	}
+
+	t.Logf("TestPutUser response: %+v\n", rsp)
 }

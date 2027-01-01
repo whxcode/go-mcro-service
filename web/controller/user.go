@@ -192,3 +192,62 @@ func Logout(c *gin.Context) *Response {
 
 	return NewResponse(utils.RECODE_OK, nil)
 }
+
+func GetUserInfo(c *gin.Context) *Response {
+	u, ok := session.GetUser(c)
+
+	if !ok {
+		return NewResponse(utils.RECODE_SESSIONERR, nil)
+	}
+	obj := map[string]any{
+		"user_id":    u.Id,
+		"name":       u.Name,
+		"mobile":     u.Mobile,
+		"email":      u.Mobile,
+		"real_name":  u.RealName,
+		"avatar_url": u.AvatarUrl,
+	}
+
+	return NewResponse(utils.RECODE_OK, obj)
+}
+
+func PutUserName(c *gin.Context) *Response {
+	type Request struct {
+		Name string `json:"name"`
+	}
+
+	data := utils.ShouldBindBodyWithJSON[*Request](c)
+
+	u, ok := session.GetUser(c)
+
+	if !ok {
+		return NewResponse(utils.RECODE_SESSIONERR, nil)
+	}
+
+	_, err := rpc.UserRPC.PutUser(c.Request.Context(), &UserService.PutUserRequest{
+		Id:   u.Id,
+		Name: data.Name,
+	})
+	if err != nil {
+		return NewResponse(utils.RECODE_SERVERERR, err)
+	}
+
+	u.Name = data.Name
+	err = session.SetUser(c, u)
+	if err != nil {
+		return NewResponse(utils.RECODE_SERVERERR, err)
+	}
+
+	return NewResponse(utils.RECODE_OK, nil)
+}
+
+func PutUserAvatar(c *gin.Context) *Response {
+	avatar, err := c.FormFile("avatar")
+	if err != nil {
+		return NewResponse(utils.RECODE_PARAMERR, err)
+	}
+
+	c.SaveUploadedFile(avatar, "./medias/"+avatar.Filename)
+
+	return NewResponse(utils.RECODE_OK, avatar.Filename)
+}
