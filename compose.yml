@@ -5,6 +5,7 @@ name: go-micro-server
 include:
   - ./service/fastssd/compose.yml
   - ./service/oss/compose.yml
+  - ./web/compose.yml
 
 # services 表示要由 Compose 管理的服务集合。
 services:
@@ -158,26 +159,6 @@ services:
         condition: service_healthy
       redis-service:
         condition: service_healthy
-
-  # ---------------------------------- web-service ----------------------------
-  web-service:
-    image: golang:1.27
-    container_name: web-service
-    working_dir: /app
-    volumes:
-      - ./:/app
-      - go-mod-cache:/go/pkg/mod
-      - go-build-cache:/root/.cache/go-build
-    environment:
-      GO111MODULE: "on"
-      GOPROXY: https://goproxy.cn,direct
-      CONSUL_ADDR: ${CONSUL_ADDR}
-    command: ["sh", "-c", "cd /app/web && go run main.go"]
-    # depends_on:
-
-    # 如果启用了上面的 volumes，需要同时声明顶层 volumes：
-    ports:
-      - "127.0.0.1:8080:8080"
 
 volumes:
   mysql-data:

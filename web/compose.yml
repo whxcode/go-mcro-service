@@ -1,0 +1,26 @@
+services:
+  web-service-backend:
+    image: golang:1.27
+    container_name: web-service-backend
+    working_dir: /app
+    volumes:
+      - ../:/app
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    environment:
+      GO111MODULE: "on"
+      GOPROXY: https://goproxy.cn,direct
+      CONSUL_ADDR: ${CONSUL_ADDR}
+    command: ["sh", "-c", "cd /app/web && go run main.go"]
+    expose:
+      - "8080" # 只在 docker 网络内暴露，不占宿主机 8080
+  web-service-front:
+    image: nginx:alpine
+    container_name: web-service-front
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./conf:/etc/nginx/conf.d:ro
+    depends_on:
+      - web-service-backend
+      - fastdfs-storage
