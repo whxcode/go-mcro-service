@@ -11,12 +11,12 @@ func TestUploadFile(t *testing.T) {
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		f1, _ = UploadFile("../main.go")
+		f1, _ = UploadFile("../test.jpg")
 	}()
 
 	go func() {
 		defer wg.Done()
-		f2, _ = UploadFile("../main.go")
+		f2, _ = UploadFile("../test.jpg")
 	}()
 
 	wg.Wait()

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 
@@ -34,10 +35,8 @@ func isDuplicateKeyErr(err error) bool {
 }
 
 func (o *Oss) UploadStream(ctx context.Context, req pb.Oss_UploadStreamStream) error {
-	tempFile, err := os.CreateTemp("", "upload-*")
-	if err != nil {
-		return err
-	}
+	var tempFile *os.File
+	var err error
 
 	defer func() {
 		tempFile.Close()
@@ -64,6 +63,10 @@ func (o *Oss) UploadStream(ctx context.Context, req pb.Oss_UploadStreamStream) e
 			fileName = req.GetFileName()
 			fileSize = req.GetFileSize()
 			firstChunk = false
+			tempFile, err = os.CreateTemp("", "upload-*"+fileName)
+			if err != nil {
+				return err
+			}
 		}
 
 		chunk := req.GetChunk()
@@ -81,6 +84,8 @@ func (o *Oss) UploadStream(ctx context.Context, req pb.Oss_UploadStreamStream) e
 	var ossObject *model.OSSObject
 
 	err = db.MYSQL.Where("hash = ?", fileHash).First(&ossObject).Error
+
+	fmt.Printf("proto:[%v]\n", tempFile.Name())
 
 	if err == nil {
 		return req.SendMsg(&pb.UploadStreamResponse{

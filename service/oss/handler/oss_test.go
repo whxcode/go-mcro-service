@@ -53,8 +53,8 @@ func (m *mockUploadStream) Recv() (*pb.UploadStreamRequest, error) {
 func TestUploadStream(t *testing.T) {
 	stream := &mockUploadStream{
 		chunks: []*pb.UploadStreamRequest{
-			{FileName: "test.txt", FileSize: 11, Chunk: []byte("hello ")},
-			{Chunk: []byte("world")},
+			{FileName: "test1.txt", FileSize: 11, Chunk: []byte("hello 123412")},
+			{Chunk: []byte("feafewworld32")},
 		},
 	}
 
