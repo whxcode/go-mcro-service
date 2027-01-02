@@ -9,21 +9,54 @@ services:
     volumes:
       - tracker_data:/var/fdfs
 
-  fastdfs-storage:
+  fastdfs-storage-1:
     image: ygqygq2/fastdfs-nginx:latest
-    container_name: fastdfs-storage
+    container_name: fastdfs-storage-1
     restart: always
     command: storage
     environment:
-      - TRACKER_SERVER=fastdfs-tracker:22122
-    ports:
-      - "23000:23000"
-      - "3000:8080"
+      TRACKER_SERVER: fastdfs-tracker:22122
+      GROUP_NAME: group1
+    expose:
+      - "23000"
+      - "8080"
     volumes:
-      - storage_data:/var/fdfs
-      - ./conf:/usr/local/nginx/conf/conf.d # 挂载你的配置文件目录
+      - storage_data_group1:/var/fdfs
+      - ./conf/storage.conf:/usr/local/nginx/conf/conf.d/storage.conf:ro
     depends_on:
       - fastdfs-tracker
+
+  fastdfs-storage-2:
+    image: ygqygq2/fastdfs-nginx:latest
+    container_name: fastdfs-storage-2
+    restart: always
+    command: storage
+    environment:
+      TRACKER_SERVER: fastdfs-tracker:22122
+      GROUP_NAME: group2
+    expose:
+      - "23000"
+      - "8080"
+    volumes:
+      - storage_data_group2:/var/fdfs
+      - ./conf/storage.conf:/usr/local/nginx/conf/conf.d/storage.conf:ro
+    depends_on:
+      - fastdfs-tracker
+
+  fastdfs-nginx-service:
+    image: nginx:alpine
+    container_name: fastdfs-nginx-service
+    restart: always
+    ports:
+      - "3000:80"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+    depends_on:
+      - fastdfs-storage-1
+      - fastdfs-storage-2
+
 volumes:
   tracker_data:
-  storage_data:
+  storage_data_group1:
+    name: go-micro-server_storage_data
+  storage_data_group2:
